@@ -1,0 +1,13 @@
+{
+  "output_path": "data/outlook_emails.json",
+  "include_sample_data": false,
+  "accounts": [
+    {
+      "name": "main-outlook",
+      "client_id": "PASTE_APPLICATION_CLIENT_ID_HERE",
+      "tenant": "common",
+      "mail_folder": "inbox",
+      "max_messages": 50
+    }
+  ]
+}

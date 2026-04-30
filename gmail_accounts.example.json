@@ -1,0 +1,11 @@
+{
+  "output_path": "data/gmail_emails.json",
+  "accounts": [
+    {
+      "name": "main-gmail",
+      "credentials_path": "config/google_credentials_main.json",
+      "query": "in:inbox newer_than:30d",
+      "max_messages": 50
+    }
+  ]
+}

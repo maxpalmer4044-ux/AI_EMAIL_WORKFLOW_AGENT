@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Email Triage Dashboard</title>
+    <link rel="stylesheet" href="/styles.css?v=20260427b">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" role="img">
+              <path d="M8 14h32v23H8z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M9 15l15 12L39 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M34 8v8M30 12h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Email Triage</h1>
+            <p id="sourceLabel">Ops lead dashboard</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="segmented nav-tabs" id="navTabs" role="tablist" aria-label="Dashboard sections">
+            <button class="segment" data-nav="outlook" role="tab" aria-selected="false">Outlook</button>
+            <button class="segment" data-nav="gmail" role="tab" aria-selected="false">Gmail</button>
+            <button class="segment" data-nav="reports" role="tab" aria-selected="false">Weekly Reports</button>
+          </div>
+          <button class="icon-button" id="refreshButton" title="Refresh dashboard" aria-label="Refresh dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M21 4v6h-6M3 20v-6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="dashboard-grid">
+        <aside class="sidebar">
+          <div id="inboxSidebar">
+            <section class="metric-grid" aria-label="Triage metrics">
+              <div class="metric high">
+                <span>High</span>
+                <strong id="metricHigh">0</strong>
+              </div>
+              <div class="metric medium">
+                <span>Medium</span>
+                <strong id="metricMedium">0</strong>
+              </div>
+              <div class="metric low">
+                <span>Low</span>
+                <strong id="metricLow">0</strong>
+              </div>
+              <div class="metric follow">
+                <span>Follow-up</span>
+                <strong id="metricFollow">0</strong>
+              </div>
+              <div class="metric none">
+                <span>No Status</span>
+                <strong id="metricNone">0</strong>
+              </div>
+            </section>
+
+            <section class="filter-panel">
+              <h2>Filters</h2>
+              <label>
+                <span>Search</span>
+                <input id="searchInput" type="search" placeholder="Subject, sender, action">
+              </label>
+              <label>
+                <span>Priority</span>
+                <select id="priorityFilter">
+                  <option value="All">All priorities</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                  <option value="None">No status</option>
+                </select>
+              </label>
+              <label>
+                <span>Sender</span>
+                <select id="senderFilter">
+                  <option value="All">All senders</option>
+                </select>
+              </label>
+              <label class="check-row">
+                <input id="followFilter" type="checkbox">
+                <span>Follow-up only</span>
+              </label>
+            </section>
+          </div>
+
+          <div id="reportsSidebar" hidden>
+            <section class="metric-grid report-metric-grid" aria-label="Weekly report metrics">
+              <div class="metric report-accent">
+                <span>Reports</span>
+                <strong id="reportMetricCount">0</strong>
+              </div>
+              <div class="metric report-accent-alt">
+                <span>Highlights</span>
+                <strong id="reportMetricHighlights">0</strong>
+              </div>
+              <div class="metric follow">
+                <span>Follow-Ups</span>
+                <strong id="reportMetricFollow">0</strong>
+              </div>
+              <div class="metric report-accent-soft">
+                <span>Tasks</span>
+                <strong id="reportMetricTasks">0</strong>
+              </div>
+              <div class="metric none report-latest-metric">
+                <span>Latest Week</span>
+                <strong id="reportLatestWeek">-</strong>
+              </div>
+            </section>
+
+            <section class="filter-panel report-summary-panel">
+              <h2>Archive</h2>
+              <div class="report-summary-rows">
+                <div class="report-summary-row">
+                  <span>Stored coverage</span>
+                  <strong id="reportCoverage">-</strong>
+                </div>
+                <div class="report-summary-row">
+                  <span>Last generated</span>
+                  <strong id="reportGeneratedAt">-</strong>
+                </div>
+              </div>
+              <div class="report-archive">
+                <div class="report-archive-header">
+                  <span class="box-label">Stored Reports</span>
+                  <p id="reportCountLabel">0 stored reports</p>
+                </div>
+                <div class="report-list sidebar-report-list" id="reportList" aria-live="polite"></div>
+              </div>
+            </section>
+          </div>
+
+        </aside>
+
+        <section class="inbox-panel" id="inboxPanel">
+          <div class="panel-heading">
+            <div>
+              <h2>Inbox</h2>
+              <p id="inboxCount">0 emails</p>
+            </div>
+            <div class="panel-actions">
+              <button class="secondary-button action-button" id="resolveAllButton" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M11 12.5l2.2 2.2L19 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+                </svg>
+                Resolve All
+              </button>
+              <div class="segmented" role="group" aria-label="Sort emails">
+                <button class="segment active" data-sort="priority">Priority</button>
+                <button class="segment" data-sort="recent">Recent</button>
+              </div>
+            </div>
+          </div>
+          <div class="batch-toolbar" id="batchToolbar" hidden>
+            <div class="batch-summary">
+              <span id="batchSummary">0 selected</span>
+              <button class="text-link subtle-link" id="selectAllButton" type="button">Select all</button>
+              <button class="text-link subtle-link" id="clearSelectionButton" type="button">Clear</button>
+            </div>
+            <div class="batch-actions" role="group" aria-label="Batch actions">
+              <button class="secondary-button batch-action" type="button" data-batch-action="priority" data-batch-value="High">High</button>
+              <button class="secondary-button batch-action" type="button" data-batch-action="priority" data-batch-value="Medium">Medium</button>
+              <button class="secondary-button batch-action" type="button" data-batch-action="priority" data-batch-value="Low">Low</button>
+              <button class="secondary-button batch-action" type="button" data-batch-action="priority" data-batch-value="none">No Status</button>
+            </div>
+          </div>
+          <div class="email-list" id="emailList" aria-live="polite"></div>
+        </section>
+
+        <section class="inbox-panel report-panel" id="reportsPanel" hidden>
+          <div class="report-document" id="reportDetailCard">
+            <div class="empty-state">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <path d="M14 16h36v32H14z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M22 24h20M22 32h16M22 40h12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <h2>Select a weekly report</h2>
+            </div>
+          </div>
+        </section>
+
+        <aside class="detail-panel">
+          <div id="inboxDetailStack">
+            <section class="detail-card" id="detailCard">
+              <div class="empty-state">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <path d="M12 18h40v29H12z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M13 19l19 16 19-16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h2>Select an email</h2>
+              </div>
+            </section>
+
+            <section class="context-panel">
+              <div class="panel-heading compact">
+                <div>
+                  <h2>Sender Context</h2>
+                  <p id="contextSenderLabel">No sender selected</p>
+                </div>
+              </div>
+              <label>
+                <span>Question</span>
+                <textarea id="contextQuery" rows="3">What other issues has this sender had?</textarea>
+              </label>
+              <div class="context-controls">
+                <label class="small-field">
+                  <span>Top</span>
+                  <input id="topK" type="number" value="5" min="1" max="10">
+                </label>
+                <label class="check-row">
+                  <input id="domainMatch" type="checkbox">
+                  <span>Domain match</span>
+                </label>
+              </div>
+              <button class="primary-button" id="contextButton">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 11a7 7 0 1 1 12.2 4.7L21 19.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M8 11h6M8 14h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Get Context
+              </button>
+              <div class="context-result" id="contextResult"></div>
+            </section>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script src="/app.js?v=20260427b"></script>
+  </body>
+</html>
